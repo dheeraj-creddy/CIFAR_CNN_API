@@ -1,32 +1,26 @@
-'''
-Script for inferencing the deployed model
-'''
-
-import json
 import requests
 
-data = [[4.3, 3. , 1.1, 0.1],
-       [5.8, 4. , 1.2, 0.2],
-       [5.7, 4.4, 1.5, 0.4],
-       [5.4, 3.9, 1.3, 0.4],
-       [5.1, 3.5, 1.4, 0.3],
-       [5.7, 3.8, 1.7, 0.3],
-       [5.1, 3.8, 1.5, 0.3],
-       [5.4, 3.4, 1.7, 0.2],
-       [5.1, 3.7, 1.5, 0.4],
-       [4.6, 3.6, 1. , 0.2],
-       [5.1, 3.3, 1.7, 0.5],
-       [4.8, 3.4, 1.9, 0.2]]
+# Replace with your deployed API URL
+url = 'https://your-app.onrender.com/predict'
 
-url = 'http://0.0.0.0:8000/predict/'
+# Path(s) to example image file(s) you want to test
+image_paths = [
+    'path/to/image1.jpg',
+    'path/to/image2.png',
+    # Add more image file paths as needed
+]
 
 predictions = []
-for record in data:
-    payload = {'features': record}
-    payload = json.dumps(payload)
-    response = requests.post(url, data=payload)
-    predictions.append(response.json()['predicted_class'])
+
+for img_path in image_paths:
+    with open(img_path, 'rb') as f:
+        files = {'file': (img_path, f, 'image/jpeg')}  # Adjust MIME type as needed
+        response = requests.post(url, files=files)
+
+    if response.ok:
+        result = response.json()
+        predictions.append(result.get('predicted_class', 'No class returned'))
+    else:
+        predictions.append(f"Error: {response.status_code}")
 
 print(predictions)
-
-

@@ -4,6 +4,8 @@ import tensorflow as tf
 from PIL import Image
 import io
 from tensorflow import keras
+from fastapi.middleware.cors import CORSMiddleware
+
 
 # CIFAR-10 class names, in order as in tf.keras.datasets.cifar10
 class_names = np.array([
@@ -16,6 +18,12 @@ class_names = np.array([
 model = keras.models.load_model('app/cifar10_model.h5')
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def read_root():
